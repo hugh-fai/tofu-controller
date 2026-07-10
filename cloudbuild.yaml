@@ -1,0 +1,25 @@
+# Cloud Build config to build the patched branch-planner image (amd64) and push
+# to Artifact Registry. Fiddler fork fix for upstream issue #1823
+# (GitHub App auth base-URL bug). Only the branch-planner image is rebuilt.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args:
+      - build
+      - -f
+      - planner.Dockerfile
+      - --build-arg
+      - LIBCRYPTO_VERSION=3.5.7-r0
+      - --build-arg
+      - TARGETOS=linux
+      - --build-arg
+      - TARGETARCH=amd64
+      - -t
+      - us-west1-docker.pkg.dev/fdl-dev-eng/platform-images/branch-planner:v0.16.4-fdl.1
+      - .
+images:
+  - us-west1-docker.pkg.dev/fdl-dev-eng/platform-images/branch-planner:v0.16.4-fdl.1
+options:
+  machineType: E2_HIGHCPU_8
+timeout: 1800s
